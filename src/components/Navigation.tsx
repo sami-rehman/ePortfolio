@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import logoImage from '../components/media/Sami-icon.webp';
+import logoImage from '../components/media/sami-icon.webp';
 
 interface NavigationProps {
   darkMode?: boolean;
