@@ -1,9 +1,7 @@
 import { Link } from 'react-router-dom';
-import { useState } from 'react';
 import Navigation from '../components/Navigation';
 import Footer from '../components/Footer';
 import tradingDashboard from '../components/media/tradingDashboard.jpg';
-import designDocument from '../components/media/design document.pdf';
 
 interface Project {
   id: number;
@@ -14,33 +12,27 @@ interface Project {
   image?: string;
   url?: string;
   storyboardUrl?: string;
-  designDocument?: string;
+  designDocumentUrl?: string;
+  /** Optional ID narrative: why + how + note linking storyboard to final course */
+  idNarrative?: { why: string; how: string; miroNote: string };
 }
 
 const Portfolio: React.FC = () => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedPdf, setSelectedPdf] = useState<string | null>(null);
-
-  const openModal = (pdfUrl: string) => {
-    setSelectedPdf(pdfUrl);
-    setIsModalOpen(true);
-  };
-
-  const closeModal = () => {
-    setIsModalOpen(false);
-    setSelectedPdf(null);
-  };
-
   const projects: Project[] = [
     { 
       id: 1,
       title: "Affordable and Clean Energy (SDG 7)",
       description:"An interactive educational module designed for high school students to understand the challenges and solutions of clean energy. Features AI-generated video content, interactive quizzes, drag-and-drop activities, and commitment checklists to help learners recognize barriers and take actionable steps to support SDG 7.",
-       gradient: "from-orange-200 via-yellow-200 to-pink-200",
+      gradient: "from-orange-200 via-yellow-200 to-pink-200",
       icon: "🌍",
       url: "https://app.7taps.com/yWd4VCo9AohN",
       storyboardUrl: "https://miro.com/app/board/uXjVLCPeMD0=/",
-      designDocument: designDocument
+      designDocumentUrl: "https://www.canva.com/design/DAG_51o1oTc/s7OL-g_Ui5_8QcXgISMe4A/view",
+      idNarrative: {
+        why: "I created this course to give high school learners a clear, actionable path into SDG 7—affordable and clean energy. The goal was to move beyond awareness into recognizing real barriers and concrete steps they can take, so the learning leads to behaviour change, not just information.",
+        how: "I used a structured design process: defined audience and objectives, chose a microlearning format (7taps) for focus and completion, and made deliberate pedagogical and visual choices—chunking content, adding low-stakes checks and commitment tasks, and keeping the layout and flow consistent so the storyboard in Miro directly maps to the final experience in 7taps.",
+        miroNote: "The Miro storyboard reflects the final 7taps course: same flow, screens, and interactions. It shows the design decisions (pedagogy and visual structure) that were then built in 7taps."
+      }
     },
     {
       id: 2,
@@ -105,9 +97,29 @@ const Portfolio: React.FC = () => {
                   <h2 className="text-2xl md:text-3xl font-bold text-neutral-900 mb-4">
                     {project.title}
                   </h2>
-                  <p className="text-neutral-700 text-lg mb-4 leading-relaxed">
-                    {project.description}
-                  </p>
+                  {project.idNarrative ? (
+                    <>
+                      <p className="text-neutral-700 text-lg mb-6 leading-relaxed">
+                        {project.description}
+                      </p>
+                      <div className="space-y-4 text-neutral-700 text-lg leading-relaxed mb-6">
+                        <div>
+                          <h4 className="font-semibold text-neutral-900 mb-1">Why</h4>
+                          <p>{project.idNarrative.why}</p>
+                        </div>
+                        <div>
+                          <h4 className="font-semibold text-neutral-900 mb-1">How</h4>
+                          <p>{project.idNarrative.how}</p>
+                        </div>
+                      </div>
+                      <p className="text-neutral-600 text-base font-medium mb-3">Deliverables</p>
+                    </>
+                  ) : (
+                    <p className="text-neutral-700 text-lg mb-4 leading-relaxed">
+                      {project.description}
+                    </p>
+                  )}
+                  {!project.idNarrative && <div className="mb-4" />}
                   <div className="flex flex-wrap gap-4">
                     {project.url ? (
                       <a 
@@ -116,7 +128,7 @@ const Portfolio: React.FC = () => {
                         rel="noopener noreferrer"
                         className="inline-block bg-blue-600 text-white px-4 py-2 rounded-md font-medium hover:bg-blue-700 transition-colors"
                       >
-                        Learn more
+                        {project.idNarrative ? "Final course (7taps)" : "Learn more"}
                       </a>
                     ) : (
                       <button className="bg-blue-600 text-white px-4 py-2 rounded-md font-medium hover:bg-blue-700 transition-colors">
@@ -131,23 +143,28 @@ const Portfolio: React.FC = () => {
                           rel="noopener noreferrer"
                           className="inline-block bg-purple-600 text-white px-4 py-2 rounded-md font-medium hover:bg-purple-700 transition-colors"
                         >
-                          View Storyboard
+                          Storyboard (Miro)
                         </a>
                       ) : (
                         <button className="bg-purple-600 text-white px-4 py-2 rounded-md font-medium hover:bg-purple-700 transition-colors">
-                          View Storyboard
+                          Storyboard (Miro)
                         </button>
                       )
                     )}
-                    {project.designDocument && (
-                      <button 
-                        onClick={() => openModal(project.designDocument!)}
-                        className="inline-block bg-green-600 text-white px-4 py-2 rounded-md font-medium hover:bg-green-700 transition-colors"
+                    {project.designDocumentUrl && (
+                      <button
+                        onClick={() => window.open(project.designDocumentUrl!, 'designDocument', 'width=1000,height=700,scrollbars=yes,resizable=yes')}
+                        className="inline-block bg-amber-600 text-white px-4 py-2 rounded-md font-medium hover:bg-amber-700 transition-colors"
                       >
-                        View Design Document
+                        Design Document
                       </button>
                     )}
                   </div>
+                  {project.idNarrative && (
+                    <p className="text-sm text-neutral-500 mt-3">
+                      {project.idNarrative.miroNote}
+                    </p>
+                  )}
                 </div>
               </div>
             ))}
@@ -170,39 +187,6 @@ const Portfolio: React.FC = () => {
       </section>
 
       <Footer />
-
-      {/* PDF Modal */}
-      {isModalOpen && selectedPdf && (
-        <div 
-          className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4"
-          onClick={closeModal}
-        >
-          <div 
-            className="bg-white rounded-lg max-w-7xl w-full max-h-screen flex flex-col"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Modal Header */}
-            <div className="flex justify-between items-center p-4 border-b">
-              <h3 className="text-xl font-bold text-neutral-900">Design Document</h3>
-              <button
-                onClick={closeModal}
-                className="text-gray-500 hover:text-gray-700 text-2xl font-bold"
-              >
-                ×
-              </button>
-            </div>
-            
-            {/* PDF Viewer */}
-            <div className="flex-1 overflow-hidden">
-              <iframe
-                src={selectedPdf}
-                className="w-full h-full min-h-[700px]"
-                title="Design Document"
-              />
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
